@@ -19,6 +19,12 @@
       <label>Blur and dim the wallpaper while the unlock prompt is shown.</label>
       <default>true</default>
     </entry>
+    <entry name="faceSize" type="Int">
+      <label>Width of the user picture in grid units.</label>
+      <default>7</default>
+      <min>7</min>
+      <max>20</max>
+    </entry>
     <entry name="showMediaControls" type="Bool">
       <label>If true, shows any currently playing media along with controls to pause it.</label>
       <default>true</default>

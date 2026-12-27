@@ -33,6 +33,22 @@ SessionManagementScreen {
      */
     signal passwordResult(string password)
 
+    // The user picture is 7 grid units wide by default. A bigger one grows upward from the prompt.
+    readonly property real faceSize: Kirigami.Units.gridUnit * Math.max(7, config.faceSize)
+    readonly property list<Binding> faceSizeBindings: [
+        Binding {
+            target: sessionManager.userList.currentItem
+            property: "faceSize"
+            value: sessionManager.faceSize
+            when: sessionManager.userList.currentItem !== null
+        },
+        Binding {
+            target: sessionManager.userList
+            property: "implicitHeight"
+            value: sessionManager.userList.userItemHeight + sessionManager.faceSize - Kirigami.Units.gridUnit * 7
+        }
+    ]
+
     onUserSelected: {
         const nextControl = (passwordBox.visible ? passwordBox : loginButton);
         // Don't startLogin() here, because the signal is connected to the
