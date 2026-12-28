@@ -65,6 +65,16 @@ SessionManagementScreen {
         effectName: config.faceShader
     }
 
+    // With alwaysShowFace, everything below the user picture fades in and out instead of the whole block.
+    // The column with the prompt and the buttons has no name in SessionManagementScreen, so find it from the inside.
+    property real promptOpacity: 1
+    readonly property Binding promptFade: Binding {
+        target: passwordLayout.parent?.parent?.parent ?? null
+        property: "opacity"
+        value: sessionManager.promptOpacity
+        when: config.alwaysShowFace
+    }
+
     onUserSelected: {
         const nextControl = (passwordBox.visible ? passwordBox : loginButton);
         // Don't startLogin() here, because the signal is connected to the

@@ -237,7 +237,8 @@ Item {
         WallpaperFader {
             anchors.fill: parent
             state: lockScreenRoot.uiVisible ? "on" : "off"
-            mainStack: mainStack
+            // With alwaysShowFace the fader fades a stand-in, and MainBlock hides only the prompt and the buttons.
+            mainStack: config.alwaysShowFace ? promptFade : mainStack
             footer: footer
             clock: clock
             alwaysShowClock: config.alwaysShowClock && !config.hideClockWhenIdle
@@ -245,6 +246,10 @@ Item {
             // Without a source the fader draws nothing and the wallpaper stays sharp.
             // The fader still shows and hides the clock and the unlock prompt.
             Component.onCompleted: source = config.blurWallpaper ? wallpaper : null
+        }
+
+        Item {
+            id: promptFade
         }
 
         DropShadow {
@@ -315,6 +320,7 @@ Item {
             initialItem: MainBlock {
                 id: mainBlock
                 lockScreenUiVisible: lockScreenRoot.uiVisible
+                promptOpacity: config.alwaysShowFace ? promptFade.opacity : 1
 
                 showUserList: userList.y + mainStack.y > 0
 
