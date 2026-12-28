@@ -306,7 +306,7 @@ Item {
                 left: parent.left
                 right: parent.right
             }
-            height: lockScreenRoot.height + Kirigami.Units.gridUnit * 3
+            height: lockScreenRoot.height + Kirigami.Units.gridUnit * 3 + mainBlock.faceShift(lockScreenRoot.height) * 2
             focus: true //StackView is an implicit focus scope, so we need to give this focus so the item inside will have it
 
             // this isn't implicit, otherwise items still get processed for the scenegraph
