@@ -80,13 +80,13 @@ Item {
             if (authenticator.hadPrompt) {
                 Qt.quit();
             } else {
-                mainStack.replace(null, Qt.resolvedUrl("NoPasswordUnlock.qml"),
+                lockStack.replace(null, Qt.resolvedUrl("NoPasswordUnlock.qml"),
                     {
                         userListModel: users
                     },
                     StackView.Immediate,
                 );
-                mainStack.forceActiveFocus();
+                lockStack.forceActiveFocus();
             }
         }
 
@@ -140,7 +140,7 @@ Item {
 
         property bool uiVisible: false
         property bool seenPositionChange: false
-        property bool blockUI: containsMouse && (mainStack.depth > 1 || mainBlock.mainPasswordBox.text.length > 0 || Keyboards.KWinVirtualKeyboard.visible)
+        property bool blockUI: containsMouse && (lockStack.depth > 1 || mainBlock.mainPasswordBox.text.length > 0 || Keyboards.KWinVirtualKeyboard.visible)
 
         x: parent.x
         y: parent.y
@@ -237,8 +237,7 @@ Item {
         WallpaperFader {
             anchors.fill: parent
             state: lockScreenRoot.uiVisible ? "on" : "off"
-            // With alwaysShowFace the fader fades a stand-in, and MainBlock hides only the prompt and the buttons.
-            mainStack: config.alwaysShowFace ? promptFade : mainStack
+            mainStack: mainStack
             footer: footer
             clock: clock
             alwaysShowClock: config.alwaysShowClock && !config.hideClockWhenIdle
@@ -248,8 +247,20 @@ Item {
             Component.onCompleted: source = config.blurWallpaper ? wallpaper : null
         }
 
+        // WallpaperFader fades the item with the id "mainStack" in this file, whatever its mainStack property says.
+        // So this stand-in has that id, and the real stack follows its opacity.
         Item {
-            id: promptFade
+            id: mainStack
+        }
+
+        // With alwaysShowFace the hidden prompt and buttons are still there, only transparent. A click must wake
+        // the prompt and never press a button that nobody can see.
+        MouseArea {
+            anchors.fill: parent
+            z: 1
+            enabled: config.alwaysShowFace && !lockScreenRoot.uiVisible
+            cursorShape: Qt.BlankCursor
+            onPressed: lockScreenRoot.uiVisible = true
         }
 
         DropShadow {
@@ -276,7 +287,7 @@ Item {
             property Item shadow: clockShadow
             visible: y > 0 && config.alwaysShowClock
             anchors.horizontalCenter: parent.horizontalCenter
-            y: (mainBlock.userList.y + mainStack.y)/2 - height/2
+            y: (mainBlock.userList.y + lockStack.y)/2 - height/2
             Layout.alignment: Qt.AlignBaseline
         }
 
@@ -306,7 +317,10 @@ Item {
         }
 
         StackView {
-            id: mainStack
+            id: lockStack
+
+            // With alwaysShowFace the user picture stays, and MainBlock hides only the prompt and the buttons.
+            opacity: config.alwaysShowFace ? 1 : mainStack.opacity
             anchors {
                 left: parent.left
                 right: parent.right
@@ -320,9 +334,9 @@ Item {
             initialItem: MainBlock {
                 id: mainBlock
                 lockScreenUiVisible: lockScreenRoot.uiVisible
-                promptOpacity: config.alwaysShowFace ? promptFade.opacity : 1
+                promptOpacity: config.alwaysShowFace ? mainStack.opacity : 1
 
-                showUserList: userList.y + mainStack.y > 0
+                showUserList: userList.y + lockStack.y > 0
 
                 StackView.onStatusChanged: {
                     // prepare for presenting again to the user
