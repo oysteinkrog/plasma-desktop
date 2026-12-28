@@ -49,6 +49,15 @@ SessionManagementScreen {
         }
     ]
 
+    // A live shader picture over the user picture. Off without a setting; the normal picture is the fallback.
+    readonly property LiveFace liveFace: LiveFace {
+        parent: sessionManager.userList.currentItem
+        anchors.horizontalCenter: parent?.horizontalCenter
+        y: (faceSize - height) / 2
+        faceSize: sessionManager.faceSize
+        effectName: config.faceShader
+    }
+
     onUserSelected: {
         const nextControl = (passwordBox.visible ? passwordBox : loginButton);
         // Don't startLogin() here, because the signal is connected to the

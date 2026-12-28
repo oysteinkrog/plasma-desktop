@@ -25,6 +25,10 @@
       <min>7</min>
       <max>20</max>
     </entry>
+    <entry name="faceShader" type="String">
+      <label>Name of a live user picture in /usr/share/live-face. Empty shows the normal picture.</label>
+      <default></default>
+    </entry>
     <entry name="showMediaControls" type="Bool">
       <label>If true, shows any currently playing media along with controls to pause it.</label>
       <default>true</default>
